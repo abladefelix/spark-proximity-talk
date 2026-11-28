@@ -257,9 +257,9 @@ export function ProUpgradeCard() {
 
       <p className="mt-1 text-xs text-muted-foreground">
         {isPro
-          ? `You're on ${sub?.plan === "yearly" ? "the yearly plan" : "Pro"}${
+          ? `Your Pro access is active${
               sub?.expiresAt
-                ? ` — renews ${new Date(sub.expiresAt).toLocaleDateString()}`
+                ? ` until ${new Date(sub.expiresAt).toLocaleDateString()}`
                 : ""
             }.`
           : billing.pro_pitch}
@@ -277,28 +277,6 @@ export function ProUpgradeCard() {
         <p className="mt-4 rounded-xl border border-border bg-secondary/30 px-3 py-2 text-xs text-muted-foreground">
           Membership is managed in the SKANAROUND mobile app.
         </p>
-      ) : isPro ? (
-        <div className="mt-4 space-y-2">
-          <Button
-            variant="outline"
-            className="w-full"
-            onClick={() =>
-              window.open(
-                managementUrl ??
-                  (storeName() === "App Store"
-                    ? "https://apps.apple.com/account/subscriptions"
-                    : "https://play.google.com/store/account/subscriptions"),
-                "_blank",
-              )
-            }
-          >
-            <ExternalLink className="mr-2 size-4" />
-            Manage subscription in {storeName()}
-          </Button>
-          <p className="text-center text-[11px] text-muted-foreground">
-            Cancel or change your plan any time in your {storeName()} account.
-          </p>
-        </div>
       ) : (
         <div className="mt-4 space-y-2">
           {!ready ? (
@@ -369,6 +347,27 @@ export function ProUpgradeCard() {
               {actionError}
             </p>
           ) : null}
+
+          {isPro && (
+            <div className="space-y-2 pt-2">
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() => window.open(
+                  managementUrl ?? (storeName() === "App Store"
+                    ? "https://apps.apple.com/account/subscriptions"
+                    : "https://play.google.com/store/account/subscriptions"),
+                  "_blank",
+                )}
+              >
+                <ExternalLink className="mr-2 size-4" />
+                Manage subscription in {storeName()}
+              </Button>
+              <p className="text-center text-[11px] text-muted-foreground">
+                Manage any store subscription in your {storeName()} account.
+              </p>
+            </div>
+          )}
 
           <Button
             variant="ghost"
