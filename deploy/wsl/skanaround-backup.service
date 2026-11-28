@@ -1,0 +1,12 @@
+[Unit]
+Description=SkanAround encrypted database and backend recovery bundle
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/skanaround-backup-recovery
+UMask=0077
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=1h

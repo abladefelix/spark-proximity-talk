@@ -69,6 +69,14 @@ sed -e "s#__APP_DIR__#$APP_DIR#g" -e "s#__RUN_USER__#$RUN_USER#g" \
 install -d /etc/caddy
 cp "$APP_DIR/deploy/wsl/Caddyfile" /etc/caddy/Caddyfile
 
+# Keep the public TLS proxy available after a process failure or host restart.
+install -d -m 0755 /etc/systemd/system/caddy.service.d
+cat > /etc/systemd/system/caddy.service.d/restart.conf <<'EOF'
+[Service]
+Restart=on-failure
+RestartSec=5s
+EOF
+
 # Server-only secrets live here, never in the repo (.env is overwritten on deploy).
 if [[ ! -f /etc/skanaround.env ]]; then
   cat > /etc/skanaround.env <<'EOF'

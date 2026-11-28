@@ -22,6 +22,6 @@ export const refreshEntitlement = createServerFn({ method: "POST" })
     if (!settings?.enabled) throw new Error("Memberships are not available yet.");
 
     const state = await fetchEntitlement(context.userId, settings);
-    await applyEntitlement(context.userId, state);
-    return { isActive: state.isActive, plan: state.plan, expiresAt: state.expiresAt };
+    const applied = await applyEntitlement(context.userId, state);
+    return { isActive: applied.isActive, plan: applied.plan, expiresAt: applied.expiresAt };
   });

@@ -61,7 +61,9 @@ sudo bash <(curl -fsSL https://raw.githubusercontent.com/abladefelix/spark-proxi
 and skips the WSL-specific step automatically.)
 
 It installs Node 22, Bun and Caddy, clones to `/srv/skanaround`, builds, and
-enables the `skanaround` + `caddy` systemd services.
+enables the `skanaround` + `caddy` systemd services. The app restarts
+automatically after a process exit, and Caddy is configured to restart after
+failure so the public HTTPS endpoints recover without manual intervention.
 
 Server-only secrets go in `/etc/skanaround.env` (mode 600, never in the repo):
 

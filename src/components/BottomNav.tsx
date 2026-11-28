@@ -22,12 +22,12 @@ export function BottomNav() {
 
   return (
     <nav
+      aria-label="Main navigation"
       aria-hidden={keyboardOpen || undefined}
-      className={`relative z-40 shrink-0 border-t border-border bg-card transition-opacity duration-200 ${keyboardOpen ? "hidden" : ""}`}
-      style={{ height: "calc(var(--nav-height) + var(--safe-bottom))", paddingBottom: "var(--safe-bottom)" }}
+      className={`glass-bottom-nav ${keyboardOpen ? "hidden" : ""}`}
     >
 
-      <div className="mx-auto grid h-full max-w-lg grid-cols-5 items-stretch px-1.5">
+      <div className="glass-nav-surface">
         {items.map(({ to, label, icon: Icon }) => {
           const badgeCount =
             to === "/local"
@@ -42,11 +42,11 @@ export function BottomNav() {
             <Link
               key={to}
               to={to}
-              className="relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 text-[11px] leading-none text-muted-foreground transition-colors max-[359px]:text-[10px]"
-              activeProps={{ className: "text-primary" }}
+              className="glass-nav-tab"
+              activeProps={{ className: "glass-nav-tab-active" }}
             >
               <span className="relative">
-                <Icon className="size-5 shrink-0" />
+                <Icon className="size-[22px] shrink-0" />
                 {badgeCount > 0 && (
                   <span className="absolute -right-1.5 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[9px] font-semibold text-primary-foreground">
                     {badgeCount > 99 ? "99+" : badgeCount}

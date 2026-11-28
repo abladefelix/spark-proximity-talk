@@ -59,11 +59,16 @@
       async function attempt() {
         if (busy) return;
         busy = true;
+        var controller = new AbortController();
+        var timeout = setTimeout(function () { controller.abort(); }, 6000);
         try {
-          var res = await fetch(HOME + "?_probe=" + Date.now(), { cache: "no-store" });
+          var res = await fetch(HOME + "?_probe=" + Date.now(), { cache: "no-store", signal: controller.signal });
           if (res.ok) { window.location.replace(HOME); return; }
         } catch (e) {}
-        busy = false;
+        finally {
+          clearTimeout(timeout);
+          busy = false;
+        }
       }
       document.getElementById("retry").addEventListener("click", attempt);
       setInterval(attempt, 3000);

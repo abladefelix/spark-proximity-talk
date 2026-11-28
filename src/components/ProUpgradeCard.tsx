@@ -167,7 +167,19 @@ export function ProUpgradeCard() {
     );
   }
 
-  if (!billing?.enabled) return null;
+  if (!billing) {
+    return <p role="status" className="flex items-center gap-2 p-4 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Loading membership…</p>;
+  }
+
+  if (!billing.enabled) {
+    return (
+      <div className="rounded-2xl border border-border bg-secondary/30 p-4">
+        <p className="flex items-center gap-2 font-semibold"><Crown className="size-5 text-amber-500" /> {sub?.isPro ? "Your Pro membership is active" : "SKANAROUND Pro"}</p>
+        {sub?.isPro && sub.expiresAt && <p className="mt-2 text-sm text-muted-foreground">Active until {new Date(sub.expiresAt).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}.</p>}
+        <p className="mt-3 text-sm text-muted-foreground">Purchases are temporarily unavailable. Please try again later.</p>
+      </div>
+    );
+  }
 
 
   const isPro = Boolean(sub?.isPro);
@@ -245,9 +257,9 @@ export function ProUpgradeCard() {
 
       <p className="mt-1 text-xs text-muted-foreground">
         {isPro
-          ? `You're on ${sub?.plan === "yearly" ? "the yearly plan" : "Pro"}${
+          ? `Your Pro access is active${
               sub?.expiresAt
-                ? ` — renews ${new Date(sub.expiresAt).toLocaleDateString()}`
+                ? ` until ${new Date(sub.expiresAt).toLocaleDateString()}`
                 : ""
             }.`
           : billing.pro_pitch}
@@ -265,28 +277,6 @@ export function ProUpgradeCard() {
         <p className="mt-4 rounded-xl border border-border bg-secondary/30 px-3 py-2 text-xs text-muted-foreground">
           Membership is managed in the SKANAROUND mobile app.
         </p>
-      ) : isPro ? (
-        <div className="mt-4 space-y-2">
-          <Button
-            variant="outline"
-            className="w-full"
-            onClick={() =>
-              window.open(
-                managementUrl ??
-                  (storeName() === "App Store"
-                    ? "https://apps.apple.com/account/subscriptions"
-                    : "https://play.google.com/store/account/subscriptions"),
-                "_blank",
-              )
-            }
-          >
-            <ExternalLink className="mr-2 size-4" />
-            Manage subscription in {storeName()}
-          </Button>
-          <p className="text-center text-[11px] text-muted-foreground">
-            Cancel or change your plan any time in your {storeName()} account.
-          </p>
-        </div>
       ) : (
         <div className="mt-4 space-y-2">
           {!ready ? (
@@ -357,6 +347,27 @@ export function ProUpgradeCard() {
               {actionError}
             </p>
           ) : null}
+
+          {isPro && (
+            <div className="space-y-2 pt-2">
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() => window.open(
+                  managementUrl ?? (storeName() === "App Store"
+                    ? "https://apps.apple.com/account/subscriptions"
+                    : "https://play.google.com/store/account/subscriptions"),
+                  "_blank",
+                )}
+              >
+                <ExternalLink className="mr-2 size-4" />
+                Manage subscription in {storeName()}
+              </Button>
+              <p className="text-center text-[11px] text-muted-foreground">
+                Manage any store subscription in your {storeName()} account.
+              </p>
+            </div>
+          )}
 
           <Button
             variant="ghost"
