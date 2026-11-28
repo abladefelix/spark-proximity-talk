@@ -36,6 +36,11 @@ done
 tar -C / --exclude='srv/supabase/.git' --exclude='srv/supabase/volumes/db/data' \
   --exclude='srv/supabase/volumes/storage' -czf "$work/configuration.tar.gz" "${config_paths[@]}"
 tar -C /srv/supabase/volumes -czf "$work/uploads.tar.gz" storage
+# Supabase keeps database custom configuration (including possible encryption
+# material) in a named volume outside /srv/supabase. Capture it without raw DB data.
+db_config="$(docker inspect supabase-db --format '{{range .Mounts}}{{if eq .Destination "/etc/postgresql-custom"}}{{.Source}}{{end}}{{end}}')"
+[[ -n "$db_config" && -d "$db_config" ]] || { echo "Database configuration volume missing" >&2; exit 1; }
+tar -C "$db_config" -czf "$work/database-custom-config.tar.gz" .
 git -c safe.directory=/srv/skanaround -C /srv/skanaround bundle create "$work/source.bundle" --all
 git -c safe.directory=/srv/skanaround -C /srv/skanaround diff --binary > "$work/source-working-changes.patch"
 git -c safe.directory=/srv/skanaround -C /srv/skanaround rev-parse HEAD > "$work/source-revision.txt"
