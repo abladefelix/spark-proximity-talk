@@ -167,7 +167,19 @@ export function ProUpgradeCard() {
     );
   }
 
-  if (!billing?.enabled) return null;
+  if (!billing) {
+    return <p role="status" className="flex items-center gap-2 p-4 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Loading membership…</p>;
+  }
+
+  if (!billing.enabled) {
+    return (
+      <div className="rounded-2xl border border-border bg-secondary/30 p-4">
+        <p className="flex items-center gap-2 font-semibold"><Crown className="size-5 text-amber-500" /> {sub?.isPro ? "Your Pro membership is active" : "SKANAROUND Pro"}</p>
+        {sub?.isPro && sub.expiresAt && <p className="mt-2 text-sm text-muted-foreground">Active until {new Date(sub.expiresAt).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}.</p>}
+        <p className="mt-3 text-sm text-muted-foreground">Purchases are temporarily unavailable. Please try again later.</p>
+      </div>
+    );
+  }
 
 
   const isPro = Boolean(sub?.isPro);
