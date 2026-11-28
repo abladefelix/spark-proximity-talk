@@ -3,6 +3,19 @@
 # Requires Windows to forward 80/443 into WSL (deploy/windows/wsl-portproxy.ps1).
 
 skanaround.bytenetdigital.com {
+	# The bundled native error page probes these public resources before
+	# returning to the live site. It runs from Capacitor's local origin.
+	@nativeRecovery {
+		method GET HEAD
+		path / /favicon.png
+		header Origin capacitor://localhost
+		header Origin https://localhost
+		header Origin http://localhost
+	}
+	header @nativeRecovery {
+		Access-Control-Allow-Origin "{http.request.header.Origin}"
+		+Vary Origin
+	}
 	encode gzip zstd
 	reverse_proxy 127.0.0.1:3000
 	header {
