@@ -61,6 +61,20 @@ export async function fetchEntitlement(
 
 /** Writes the entitlement into `subscriptions` for the app to gate on. */
 export async function applyEntitlement(userId: string, state: EntitlementState) {
+  // A store restore with no purchase must not revoke complimentary access
+  // explicitly granted by an administrator, including app-review access.
+  if (!state.isActive) {
+    const { data: current, error } = await (supabaseAdmin as any)
+      .from("subscriptions")
+      .select("source, status, plan, expires_at")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (error) throw new Error("Could not check your existing membership.");
+    if (current?.source === "admin" && current.status === "active" &&
+        (!current.expires_at || new Date(current.expires_at) > new Date())) {
+      return { ...state, isActive: true, plan: current.plan, expiresAt: current.expires_at };
+    }
+  }
   await (supabaseAdmin as any).from("subscriptions").upsert(
     {
       user_id: userId,
