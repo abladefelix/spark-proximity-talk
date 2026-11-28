@@ -19,6 +19,7 @@ The first verified archive was `skanaround-recovery-20261128T114809Z.tar.age`, a
 
 - Custom-format logical dumps of every connectable non-template PostgreSQL database, including `postgres` and `_supabase`, and database roles.
 - Supabase Compose files, backend settings, functions and configuration under `/srv/supabase`, excluding raw database and upload directories.
+- Supabase's separate `/etc/postgresql-custom` named volume, saved as `database-custom-config.tar.gz`, including any custom database encryption material.
 - Upload files under `/srv/supabase/volumes/storage`, separately archived.
 - Application environment files, Caddy configuration, SkanAround systemd units and drop-ins, backup script and public recipient, and SSH authorized keys.
 - Git history as `source.bundle`, tracked working changes as a patch, and deployed source revision.
@@ -86,7 +87,7 @@ Recover to a new isolated SkanAround VM; do not restore over a working productio
 3. Provision Ubuntu, Docker Compose, the recorded Supabase image versions, Node/Bun and Caddy using the repository's deployment instructions. Clone from GitHub, or clone the included `source.bundle` if GitHub is unavailable. Check out `source-revision.txt`; review and apply `source-working-changes.patch` if it is nonempty.
 4. Inspect the encrypted bundle's now-decrypted `configuration.tar.gz` before restoring selected files. Restore backend/app environments with root-only permissions, then initialize a compatible isolated Supabase stack. Do not start app traffic, outbound mail or scheduled jobs during the restore.
 5. Use `supabase_admin` for database recovery. Restore required roles and custom database dumps with `psql`/`pg_restore`. Existing initialized roles need reconciliation; review duplicate-role messages rather than blindly ignoring all SQL errors. Preserve ownership and grants in the actual production restore. `pg_restore --list` provides each dump's object inventory. The package contains both database dumps and `roles.sql`.
-6. Restore `uploads.tar.gz` to the backend volumes directory, verify ownership against the recorded containers, and use both Compose files explicitly: `docker-compose.yml` and `docker-compose.override.yaml`. Keep gateway and database ports bound to localhost.
+6. Restore `database-custom-config.tar.gz` into the database's `/etc/postgresql-custom` named volume before starting the recovered database if its configuration or encryption material is needed. Restore `uploads.tar.gz` to the backend volumes directory, verify ownership against the recorded containers, and use both Compose files explicitly: `docker-compose.yml` and `docker-compose.override.yaml`. Keep gateway and database ports bound to localhost.
 7. Restore environment settings and Caddy/systemd configuration, rebuild the app at the recorded revision, and verify authenticated API access before changing DNS. Reissue TLS certificates on the replacement VM as necessary. SSH host keys and the full OS image are not in the package.
 8. Verify sign-in, review chats/questions, uploads, location privacy, billing verification and email delivery. Only then switch DNS. Reinstall the backup scripts/timer and update the Mac SSH host/IP and verified host key when moving servers. Do not disable host-key checking.
 
