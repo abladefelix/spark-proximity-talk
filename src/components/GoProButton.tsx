@@ -30,34 +30,33 @@ export function GoProButton({ variant = "icon", className }: Props) {
   // Keep the navigation slot stable while auth restores on a cold launch. If
   // settings fail once, leave a visible retry control instead of making the
   // subscription entry disappear completely.
-  if (isLoading) {
-    return <div aria-hidden className={cn(variant === "nav" ? "min-w-0" : "size-9", className)} />;
+  if (isLoading && variant !== "nav") {
+    return <div aria-hidden className={cn("size-9", className)} />;
   }
 
-  if (isError && !billing) {
+  if (isError && !billing && variant !== "nav") {
     return (
       <Button
         type="button"
         variant="ghost"
-        size={variant === "nav" ? "sm" : "icon"}
+        size={variant === "full" ? "default" : "icon"}
         aria-label="Reload Pro membership"
         className={cn(
-          variant === "nav"
-            ? "flex min-w-0 flex-col items-center justify-center gap-1 px-1 text-[11px] leading-none text-muted-foreground max-[359px]:text-[10px]"
-            : "size-9 rounded-full",
+          variant === "full" ? "w-full" : "size-9 rounded-full",
           className,
         )}
         onClick={() => void refetch()}
       >
         <Crown className="size-5 shrink-0" />
-        {variant === "nav" ? <span className="max-w-full truncate">Go Pro</span> : null}
+        {variant === "full" ? <span className="ml-2">Reload membership</span> : null}
       </Button>
     );
   }
 
-  if (!billing?.enabled) return null;
+  if (!billing?.enabled && variant !== "nav" && !sub?.isPro) return null;
 
   const isPro = Boolean(sub?.isPro);
+  const membershipLabel = billing?.pro_label || "SKANAROUND Pro";
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -65,10 +64,9 @@ export function GoProButton({ variant = "icon", className }: Props) {
         {variant === "nav" ? (
           <button
             type="button"
-            aria-label={isPro ? billing.pro_label : "Go Pro"}
+            aria-label={isPro ? membershipLabel : "Go Pro"}
             className={cn(
-              "flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 text-[11px] leading-none outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500 max-[359px]:text-[10px]",
-              open ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground",
+              "glass-nav-tab glass-nav-tab-pro",
               className,
             )}
             onPointerDown={() => {
@@ -78,13 +76,13 @@ export function GoProButton({ variant = "icon", className }: Props) {
               openedFromPointer.current = false;
             }}
           >
-            <Crown className={cn("size-5 shrink-0", open && "fill-current")} />
-            <span className="max-w-full truncate">{isPro ? "Pro" : "Go Pro"}</span>
+            <Crown className={cn("size-[22px] shrink-0", open && "fill-current")} />
+            <span className="max-w-full truncate">Pro</span>
           </button>
         ) : variant === "icon" ? (
           <button
             type="button"
-            aria-label={isPro ? billing.pro_label : "Go Pro"}
+            aria-label={isPro ? membershipLabel : "Go Pro"}
             className={cn(
               "flex size-9 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-primary transition-colors hover:bg-primary/20",
               className,
@@ -99,7 +97,7 @@ export function GoProButton({ variant = "icon", className }: Props) {
             className={cn("w-full", className)}
           >
             <Crown className={cn("mr-2 size-4", isPro && "fill-current")} />
-            {isPro ? `You're on ${billing.pro_label}` : "Go Pro"}
+            {isPro ? `You're on ${membershipLabel}` : "Go Pro"}
           </Button>
         )}
       </DialogTrigger>
@@ -114,8 +112,8 @@ export function GoProButton({ variant = "icon", className }: Props) {
         className="flex max-h-[calc(100dvh-var(--safe-top)-var(--safe-bottom)-1rem)] w-[calc(100vw-1rem)] max-w-md flex-col gap-0 overflow-hidden rounded-2xl p-0"
       >
         <DialogHeader className="shrink-0 border-b border-border px-5 pb-4 pt-5 pr-12 text-left">
-          <DialogTitle>{billing.pro_label}</DialogTitle>
-          <DialogDescription>{billing.pro_pitch}</DialogDescription>
+          <DialogTitle>{membershipLabel}</DialogTitle>
+          <DialogDescription>{billing?.pro_pitch || "Your membership and Pro benefits."}</DialogDescription>
         </DialogHeader>
         <div
           data-scrollable
